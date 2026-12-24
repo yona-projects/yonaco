@@ -80,7 +80,7 @@ describe('0.1.5 커밋 메시지 이슈번호 자동완성/링크', () => {
     await vscode.commands.executeCommand('yona.auth.login');
     await vscode.commands.executeCommand('yona.project.add');
 
-    const extension = vscode.extensions.getExtension('yonaprojects.yonaco');
+    const extension = vscode.extensions.getExtension('yonaprojects.yona-issue-tracker');
     const exports = (await extension!.activate()) as YonacoExports;
     const { createScopedApiClient } = await import('../../src/api/clientFactory');
 
@@ -128,7 +128,7 @@ describe('0.1.5 커밋 메시지 이슈번호 자동완성/링크', () => {
     await vscode.commands.executeCommand('yona.auth.login');
     await vscode.commands.executeCommand('yona.project.add');
 
-    const extension = vscode.extensions.getExtension('yonaprojects.yonaco');
+    const extension = vscode.extensions.getExtension('yonaprojects.yona-issue-tracker');
     const exports = (await extension!.activate()) as YonacoExports;
     exports.issuePanels.getPanel('owner1', 'proj1', 12)?.dispose();
 

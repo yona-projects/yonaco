@@ -110,7 +110,7 @@ describe('사설 CA 서버', function () {
   });
 
   it('작업 영역 설정으로는 CA를 바꿀 수 없다', () => {
-    const pkg = vscode.extensions.getExtension('yonaprojects.yonaco')?.packageJSON;
+    const pkg = vscode.extensions.getExtension('yonaprojects.yona-issue-tracker')?.packageJSON;
     assert.strictEqual(pkg.contributes.configuration.properties['yona.caCertificates'].scope, 'machine');
   });
 });

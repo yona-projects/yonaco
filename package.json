@@ -1,6 +1,6 @@
 {
-  "name": "yonaco",
-  "displayName": "Yona Issue Tracker",
+  "name": "yona-issue-tracker",
+  "displayName": "Yona Issue Tracker for VS Code",
   "description": "Yona issue tracker and code review integration for VS Code",
   "version": "0.2.0",
   "publisher": "yonaprojects",

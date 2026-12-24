@@ -14,7 +14,7 @@ describe('트리 항목 동작', () => {
     await config.update('projects', ['owner1/proj1', 'owner2/proj2'], vscode.ConfigurationTarget.Global);
     sandbox.stub(vscode.window, 'showInformationMessage').resolves(undefined);
     sandbox.stub(vscode.window, 'showErrorMessage').resolves(undefined);
-    await vscode.extensions.getExtension('yonaprojects.yonaco')!.activate();
+    await vscode.extensions.getExtension('yonaprojects.yona-issue-tracker')!.activate();
   });
 
   afterEach(() => sandbox.restore());
@@ -37,7 +37,7 @@ describe('트리 항목 동작', () => {
   });
 
   it('프로젝트 항목의 "제거"는 등록 목록에서 그 프로젝트만 뺀다', async () => {
-    const exports = (await vscode.extensions.getExtension('yonaprojects.yonaco')!.activate()) as YonacoExports;
+    const exports = (await vscode.extensions.getExtension('yonaprojects.yona-issue-tracker')!.activate()) as YonacoExports;
 
     await vscode.commands.executeCommand('yona.project.remove', { type: 'project', owner: 'owner1', name: 'proj1' });
 
@@ -45,7 +45,7 @@ describe('트리 항목 동작', () => {
   });
 
   it('프로젝트가 아닌 항목에는 제거가 아무것도 하지 않는다', async () => {
-    const exports = (await vscode.extensions.getExtension('yonaprojects.yonaco')!.activate()) as YonacoExports;
+    const exports = (await vscode.extensions.getExtension('yonaprojects.yona-issue-tracker')!.activate()) as YonacoExports;
 
     await vscode.commands.executeCommand('yona.project.remove', { type: 'empty', owner: 'owner1', name: 'proj1' });
 

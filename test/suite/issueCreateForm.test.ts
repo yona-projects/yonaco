@@ -88,7 +88,7 @@ describe('새 이슈 폼과 프로젝트 등록', () => {
 
   afterEach(async () => {
     sandbox.restore();
-    const exports = (await vscode.extensions.getExtension('yonaprojects.yonaco')!.activate()) as YonacoExports;
+    const exports = (await vscode.extensions.getExtension('yonaprojects.yona-issue-tracker')!.activate()) as YonacoExports;
     exports.issuePanels.getCreateForm()?.dispose();
     exports.issuePanels.getPanel('owner1', 'proj1', 7)?.dispose();
     exports.issuePanels.getPanel('owner2', 'proj2', 7)?.dispose();
@@ -97,7 +97,7 @@ describe('새 이슈 폼과 프로젝트 등록', () => {
 
   async function register(...projects: string[]): Promise<YonacoExports> {
     await vscode.workspace.getConfiguration('yona').update('projects', projects, vscode.ConfigurationTarget.Global);
-    return (await vscode.extensions.getExtension('yonaprojects.yonaco')!.activate()) as YonacoExports;
+    return (await vscode.extensions.getExtension('yonaprojects.yona-issue-tracker')!.activate()) as YonacoExports;
   }
 
   it('프로젝트가 여러 개일 때 프로젝트 항목에서 열면 그 프로젝트가 선택되고 그 프로젝트의 선택지를 읽어 온다', async () => {

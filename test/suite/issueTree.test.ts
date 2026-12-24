@@ -118,7 +118,7 @@ describe('0.1.1/0.1.2 이슈 사이드바 + 상세 웹뷰', () => {
     // 목 서버가 닫힌 뒤에도 남아 다음 테스트가 그 죽은 서버를 가리키는 패널을 재사용하는 문제가
     // 있었다 - 같은 owner/project/number 조합을 쓰는 모든 테스트가 매번 새 패널로 시작하도록
     // 정리한다.
-    const extension = vscode.extensions.getExtension('yonaprojects.yonaco');
+    const extension = vscode.extensions.getExtension('yonaprojects.yona-issue-tracker');
     const exports = (await extension?.activate()) as { issuePanels?: { getPanel(o: string, n: string, i: number): { dispose(): void } | undefined } } | undefined;
     exports?.issuePanels?.getPanel('owner1', 'proj1', 1)?.dispose();
     await new Promise<void>((resolve) => server.close(() => resolve()));
@@ -136,7 +136,7 @@ describe('0.1.1/0.1.2 이슈 사이드바 + 상세 웹뷰', () => {
     await vscode.commands.executeCommand('yona.auth.login');
     await vscode.commands.executeCommand('yona.project.add');
 
-    const extension = vscode.extensions.getExtension('yonaprojects.yonaco');
+    const extension = vscode.extensions.getExtension('yonaprojects.yona-issue-tracker');
     return (await extension!.activate()) as YonacoExports;
   }
 
@@ -155,7 +155,7 @@ describe('0.1.1/0.1.2 이슈 사이드바 + 상세 웹뷰', () => {
   });
 
   it('로그인 전에는 빈 목록을 반환한다', async () => {
-    const extension = vscode.extensions.getExtension('yonaprojects.yonaco');
+    const extension = vscode.extensions.getExtension('yonaprojects.yona-issue-tracker');
     const exports = (await extension!.activate()) as YonacoExports;
 
     assert.deepStrictEqual(await exports.issueTreeProvider.getChildren(), []);
