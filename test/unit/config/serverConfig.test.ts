@@ -59,4 +59,27 @@ describe('ServerRegistry', () => {
 
     assert.deepStrictEqual(registry.list(), []);
   });
+
+  it('CA 인증서 파일은 서버마다 따로 지정하고 다시 지정하면 바뀐다', async () => {
+    const config = new FakeWorkspaceConfiguration();
+    const registry = new ServerRegistry(() => config as never);
+    assert.strictEqual(registry.getCaCertificate('https://a.example.com'), undefined);
+
+    await registry.setCaCertificate('https://a.example.com', '/ca/old.pem');
+    await registry.setCaCertificate('https://a.example.com', '/ca/a.pem');
+    await registry.setCaCertificate('https://b.example.com', '/ca/b.pem');
+
+    assert.deepStrictEqual(config.get('caCertificates'), { 'https://a.example.com': '/ca/a.pem', 'https://b.example.com': '/ca/b.pem' });
+    assert.strictEqual(registry.getCaCertificate('https://a.example.com'), '/ca/a.pem');
+    assert.strictEqual(registry.getCaCertificate('https://a.example.com.evil.com'), undefined);
+  });
+
+  it('설정에 직접 적은 주소는 끝의 슬래시와 대소문자 차이를 무시하고 http 주소는 해당하지 않는다', async () => {
+    const config = new FakeWorkspaceConfiguration();
+    const registry = new ServerRegistry(() => config as never);
+    await config.update('caCertificates', { 'https://Yona.Example.com/': '/ca.pem', 'http://plain.example.com': '/ca.pem' });
+
+    assert.strictEqual(registry.getCaCertificate('https://yona.example.com'), '/ca.pem');
+    assert.strictEqual(registry.getCaCertificate('http://plain.example.com'), undefined);
+  });
 });

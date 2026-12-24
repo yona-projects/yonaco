@@ -178,6 +178,15 @@
           },
           "default": [],
           "description": "등록된 프로젝트 목록 (\"owner/name\" 형식)"
+        },
+        "yona.caCertificates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "scope": "machine",
+          "markdownDescription": "사설 CA나 자체 서명 인증서를 쓰는 Yona 서버의 CA 인증서 파일입니다. 서버 URL을 키로, PEM 또는 DER 파일의 절대 경로를 값으로 적습니다. 지정한 서버는 이 CA가 발급한 인증서만 받습니다. 사용자 설정에서만 적용됩니다."
         }
       }
     },

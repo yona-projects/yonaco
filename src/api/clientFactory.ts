@@ -1,5 +1,6 @@
 import { ServerRegistry } from '../config/serverConfig';
 import { TokenStore } from '../auth/tokenStore';
+import { createCaFetch } from './caFetch';
 import { ApiClient } from './client';
 
 export async function createScopedApiClient(
@@ -16,5 +17,6 @@ export async function createScopedApiClient(
     return undefined;
   }
 
-  return new ApiClient(serverUrl, token);
+  const caFile = serverRegistry.getCaCertificate(serverUrl);
+  return caFile ? new ApiClient(serverUrl, token, createCaFetch(caFile)) : new ApiClient(serverUrl, token);
 }

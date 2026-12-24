@@ -3,7 +3,9 @@ import { ServerRegistry } from '../config/serverConfig';
 import { TokenStore } from '../auth/tokenStore';
 import { Prompter, promptAddServer, promptLogin, promptSwitchServer } from '../auth/loginFlow';
 import { ApiError } from '../api/apiError';
+import { readCaCertificates } from '../api/caFetch';
 import { createScopedApiClient } from '../api/clientFactory';
+import { describeNetworkError, isUntrustedIssuerError } from '../api/networkError';
 import { refreshServerStatusBarItem } from '../tree/serverStatusBar';
 
 export const vscodePrompter: Prompter = {
@@ -19,6 +21,40 @@ export const vscodePrompter: Prompter = {
     return vscode.window.showQuickPick(items, { placeHolder });
   },
 };
+
+const PICK_CA_FILE = 'CA 인증서 파일 지정';
+
+/**
+ * 서버 인증서의 발급자를 믿을 수 없음을 알리고 CA 인증서 파일을 고르게 한다.
+ * 올바른 인증서 파일을 골라 그 서버의 설정에 저장했으면 `true`이다.
+ */
+async function offerCaCertificate(serverRegistry: ServerRegistry, serverUrl: string, reason: string): Promise<boolean> {
+  const picked = await vscode.window.showErrorMessage(
+    `연결 실패: 서버의 인증서를 신뢰할 수 없습니다. ${reason}`,
+    PICK_CA_FILE,
+  );
+  if (picked !== PICK_CA_FILE) {
+    return false;
+  }
+  const files = await vscode.window.showOpenDialog({
+    title: `${serverUrl} 의 CA 인증서 파일`,
+    openLabel: 'CA로 지정',
+    canSelectMany: false,
+    filters: { '인증서': ['pem', 'crt', 'cer', 'der'], '모든 파일': ['*'] },
+  });
+  if (!files || files.length === 0) {
+    return false;
+  }
+  const file = files[0].fsPath;
+  try {
+    readCaCertificates(file);
+  } catch (err) {
+    void vscode.window.showErrorMessage(err instanceof Error ? err.message : String(err));
+    return false;
+  }
+  await serverRegistry.setCaCertificate(serverUrl, file);
+  return true;
+}
 
 export function registerServerCommands(
   context: vscode.ExtensionContext,
@@ -75,9 +111,16 @@ export function registerServerCommands(
 
       try {
         await client.getJSON('/-_-api/v1/user');
-        void vscode.window.showInformationMessage(`연결 성공: ${serverRegistry.getCurrent()}`);
+        void vscode.window.showInformationMessage(`연결 성공: ${client.serverUrl}`);
       } catch (err) {
-        const message = err instanceof ApiError ? `${err.status}: ${err.body}` : String(err);
+        if (isUntrustedIssuerError(err)) {
+          if (await offerCaCertificate(serverRegistry, client.serverUrl, describeNetworkError(err))) {
+            onAuthOrServerChange?.();
+            await vscode.commands.executeCommand('yona.connectionTest');
+          }
+          return;
+        }
+        const message = err instanceof ApiError ? `${err.status}: ${err.body}` : describeNetworkError(err);
         void vscode.window.showErrorMessage(`연결 실패: ${message}`);
       }
     }),
